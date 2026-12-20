@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart AI Tool Router</title>
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #848a9c, #090909);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: rgb(202, 191, 191);
+            padding: 30px;
+            border-radius: 15px;
+            width: 600px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            resize: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background-color: #4e73df;
+            color: white;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #2e59d9;
+        }
+
+        #tools button {
+            background-color: #534a67;
+        }
+
+        #tools button:hover {
+            background-color: #ccb9cf;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+<h2>🚀 Smart AI Tool Router</h2>
+
+<textarea id="prompt" rows="4"
+placeholder="Enter your prompt here..."></textarea>
+
+<br>
+
+<button onclick="analyze()">Analyze</button>
+<button onclick="copyPrompt()">Copy Prompt</button>
+
+<h3 id="result"></h3>
+
+<div id="tools"></div>
+
+</div>
+
+<script>
+
+async function analyze() {
+    const prompt = document.getElementById("prompt").value;
+
+    if(prompt.trim()===""){
+        alert("Enter a prompt first!");
+        return;
+    }
+
+    const response = await fetch("/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: prompt
+    });
+
+    const data = await response.json();
+
+    document.getElementById("result").innerText =
+        "Detected Category: " + data.category;
+
+    renderTools(data.tools, prompt);
+}
+
+function renderTools(tools, prompt) {
+    const toolsDiv = document.getElementById("tools");
+    toolsDiv.innerHTML = "";
+
+    tools.forEach(tool => {
+
+        const button = document.createElement("button");
+        button.innerText = "Open " + tool.name;
+
+        button.onclick = function () {
+            navigator.clipboard.writeText(prompt);
+            window.open(tool.url, "_blank");
+        };
+
+        toolsDiv.appendChild(button);
+    });
+}
+
+function copyPrompt() {
+    const prompt = document.getElementById("prompt").value;
+
+    if(prompt.trim()===""){
+        alert("Enter a prompt first!");
+        return;
+    }
+
+    navigator.clipboard.writeText(prompt);
+    alert("Prompt copied successfully!");
+}
+
+</script>
+
+</body>
+</html>
